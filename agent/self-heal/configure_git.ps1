@@ -9,8 +9,8 @@ git config --global user.name "OCNGill"
 Write-Host "? Name set to: OCNGill" -ForegroundColor Green
 
 # Set your email (use your GitHub email)
-# Replace with your actual GitHub email
-git config --global user.email "stephenpatrickgill@gmail.com"
+# GitHub noreply address - keeps your personal email private
+git config --global user.email "stephenpatrickgill@users.noreply.github.com"
 Write-Host "? Email set" -ForegroundColor Green
 
 Write-Host "`nVerifying configuration:" -ForegroundColor Yellow

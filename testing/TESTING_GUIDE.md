@@ -54,7 +54,7 @@ Hyper-V provides a full Windows 11 VM where you can:
 
 ```powershell
 # Navigate to repository
-cd C:\Users\steph\source\repos\OCNGill\ROCm_Installer_Win11
+cd C:\path\to\ROCm_Installer_Win11
 
 # Run VM setup script
 .\testing\vm_setup_hyperv.ps1
@@ -197,9 +197,9 @@ vmconnect localhost "ROCm_Test_VM"
 # On host machine
 
 # Copy MSI to VM
-$msiPath = "C:\Users\steph\source\repos\OCNGill\ROCm_Installer_Win11\bin\Release\ROCm_Installer_Win11_v1.0.0.0.msi"
+$msiPath = "C:\path\to\ROCm_Installer_Win11\bin\Release\ROCm_Installer_Win11_v1.0.0.0.msi"
 $vmName = "ROCm_Test_VM"
-$vmDestination = "C:\Users\tester\Desktop\"
+$vmDestination = "$env:USERPROFILE\Desktop\"
 
 # Create session to VM
 $password = ConvertTo-SecureString "YOUR_VM_PASSWORD" -AsPlainText -Force
@@ -251,7 +251,7 @@ $baseline = @{
     'Timestamp' = Get-Date
 }
 
-$baseline | ConvertTo-Json | Out-File "C:\Users\tester\Desktop\baseline.json"
+$baseline | ConvertTo-Json | Out-File "$env:USERPROFILE\Desktop\baseline.json"
 Write-Host "`n? Baseline saved" -ForegroundColor Green
 ```
 
@@ -268,7 +268,7 @@ Checkpoint-VM -Name "ROCm_Test_VM" -SnapshotName "Before_Installer"
 
 ```powershell
 # Navigate to installer location
-cd C:\Users\tester\Desktop
+cd $env:USERPROFILE\Desktop
 
 # Test 1: Verify MSI file integrity
 $msi = Get-Item "*.msi" | Select-Object -First 1
@@ -276,7 +276,7 @@ Write-Host "Installer: $($msi.Name)" -ForegroundColor Yellow
 Write-Host "Size: $([math]::Round($msi.Length/1MB,2)) MB" -ForegroundColor Yellow
 
 # Test 2: Run installer with logging
-$logFile = "C:\Users\tester\Desktop\install_log.txt"
+$logFile = "$env:USERPROFILE\Desktop\install_log.txt"
 
 Write-Host "`n=== Installing ROCm Installer ===" -ForegroundColor Cyan
 Write-Host "Log file: $logFile" -ForegroundColor Gray
@@ -372,7 +372,7 @@ $report = @{
     'LogFile' = $logFile
 }
 
-$report | ConvertTo-Json | Out-File "C:\Users\tester\Desktop\verification_report.json"
+$report | ConvertTo-Json | Out-File "$env:USERPROFILE\Desktop\verification_report.json"
 
 Write-Host "`n? Verification complete - Report saved" -ForegroundColor Green
 ```
@@ -452,7 +452,7 @@ Windows Sandbox is perfect for:
 New-Item -Path "F:\ROCm_VM_Testing\Sandbox_TestResults" -ItemType Directory -Force
 
 # Build your MSI if not already built
-cd C:\Users\steph\source\repos\OCNGill\ROCm_Installer_Win11
+cd C:\path\to\ROCm_Installer_Win11
 .\build_installer.ps1 -Configuration Release
 
 # Verify MSI exists
@@ -468,10 +468,10 @@ if (Test-Path $msiPath) {
 
 ```powershell
 # Double-click the WSB file
-Start-Process "C:\Users\steph\source\repos\OCNGill\ROCm_Installer_Win11\testing\ROCm_Installer_Sandbox.wsb"
+Start-Process "C:\path\to\ROCm_Installer_Win11\testing\ROCm_Installer_Sandbox.wsb"
 
 # Or from command line
-& "C:\Users\steph\source\repos\OCNGill\ROCm_Installer_Win11\testing\ROCm_Installer_Sandbox.wsb"
+& "C:\path\to\ROCm_Installer_Win11\testing\ROCm_Installer_Sandbox.wsb"
 ```
 
 **What happens:**
@@ -700,7 +700,7 @@ Get-Content ".\testing\ROCm_Installer_Sandbox.wsb"
 **Solutions:**
 ```powershell
 # Check log file for errors
-$logFile = "C:\Users\tester\Desktop\install_log.txt"
+$logFile = "$env:USERPROFILE\Desktop\install_log.txt"
 Select-String -Path $logFile -Pattern "error" -Context 2,2
 
 # Common issues:

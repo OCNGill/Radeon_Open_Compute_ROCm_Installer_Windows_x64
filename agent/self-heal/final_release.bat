@@ -3,10 +3,10 @@ echo === Final ROCm Installer v1.3 Release ===
 echo.
 
 echo Changing to repository directory...
-cd /d "C:\Users\Gillsystems Laptop\source\repos\OCNGill\rOCM_Installer_Win11"
+cd /d "%~dp0"
 if errorlevel 1 (
     echo ERROR: Could not change to repository directory
-    echo Please run this from: C:\Users\Gillsystems Laptop\source\repos\OCNGill\rOCM_Installer_Win11
+    echo Please run this from: %~dp0  (repository root)
     pause
     exit /b 1
 )

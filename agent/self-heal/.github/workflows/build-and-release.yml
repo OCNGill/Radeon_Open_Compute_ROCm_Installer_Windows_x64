@@ -45,14 +45,16 @@ jobs:
 
       - name: Create Self-Signed Certificate
         shell: powershell
+        env:
+          PFX_PASSWORD: ${{ secrets.ROCm_PFX_PASSWORD }}
         run: |
           Write-Host "STEP: Create Self-Signed Certificate"
           $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=ROCm Community Developer, O=RoCm Community, C=US" -KeyAlgorithm RSA -KeyLength 2048 -CertStoreLocation "Cert:\CurrentUser\My" -NotAfter (Get-Date).AddYears(3)
-          $password = ConvertTo-SecureString -String "ROCmInstaller2025" -Force -AsPlainText
+          if ([string]::IsNullOrEmpty($env:PFX_PASSWORD)) { throw "Repository secret ROCm_PFX_PASSWORD is not configured (Settings > Secrets and variables > Actions)." }
+          $password = ConvertTo-SecureString -String "$env:PFX_PASSWORD" -Force -AsPlainText
           $pfxPath = Join-Path $env:TEMP "codesign.pfx"
           Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $password
           echo "PFX_PATH=$pfxPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          echo "PFX_PASSWORD=ROCmInstaller2025" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Build MSI Installer
         shell: powershell
@@ -69,6 +71,8 @@ jobs:
 
       - name: Sign MSI with Self-Signed Certificate
         shell: powershell
+        env:
+          PFX_PASSWORD: ${{ secrets.ROCm_PFX_PASSWORD }}
         run: |
           $ErrorActionPreference = "Continue"
           Write-Host "Signing MSI installer..." -ForegroundColor Cyan

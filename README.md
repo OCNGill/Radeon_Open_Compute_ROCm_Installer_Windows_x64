@@ -1,9 +1,26 @@
-# Radeon_Open_Compute_ROCm_Installer_Windows_x64 (v1.7)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/OCNGill/Gillsystems-AMD-Radeon-llama-cpp-Update-AI-Stack/main/Gillsystems_logo_stuff/Gill%20Systems%20Logo.png" alt="Gill Systems Logo" width="420">
+</p>
+
+<div align="center">
+
+# **Radeon Open Compute ROCm Installer for Windows x64**
+
+*One-click AMD ROCm setup for AI & machine learning on Windows 10/11.*
+
+[![Version](https://img.shields.io/badge/version-v1.7-blue.svg)](https://github.com/OCNGill/Radeon_Open_Compute_ROCm_Installer_Windows_x64/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+[![ROCm 6.1.3](https://img.shields.io/badge/ROCm-6.1.3-ED1C24?style=flat&logo=amd&logoColor=white)](https://ROCm.docs.amd.com/)
+[![Python 3.10](https://img.shields.io/badge/Python-3.10-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
+[![Donate](https://img.shields.io/badge/Donate-PayPal-009cde?logo=paypal&logoColor=white)](https://paypal.me/gillsystems)
+
+</div>
 
 This repository provides a unified environment for deploying and testing AMD ROCm on Windows x64 systems.
 It consolidates Python-based workflows with Conda environments and a standalone MSI installer build system.
 
-## Quick Start - Download the MSI Installer
+## **Quick Start - Download the MSI Installer**
 
 **For most users, download the one-click installer:**
 
@@ -11,7 +28,7 @@ It consolidates Python-based workflows with Conda environments and a standalone 
 
 *Note: The MSI will be automatically built and released when you push the v1.7 tag. Check the Actions tab.*
 
-## Repository structure
+## **Repository structure**
 - **docs/** — Documentation
 - **revision_documentation/** — Archived and deduplicated revision documents
 - **python_with_conda_env/** — Python-specific workflows with Conda environment
@@ -29,7 +46,7 @@ Branches consolidated, documentation cleaned, repo renamed, Claude skills folder
 
 ---
 
-## Security Notice: Self-Signed Installer
+## **Security Notice: Self-Signed Installer**
 
 This installer is currently signed with a **self-signed certificate** for community testing and distribution.
 
@@ -54,17 +71,7 @@ This installer is currently signed with a **self-signed certificate** for commun
 
 ---
 
-# ROCm Windows Installer
-## **One-Click AMD ROCm Setup for AI & Machine Learning on Windows 10/11**
-
-[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
-[![ROCm](https://img.shields.io/badge/ROCm-6.1.3-ED1C24?style=flat&logo=amd&logoColor=white)](https://ROCm.docs.amd.com/)
-[![Python](https://img.shields.io/badge/Python-3.10-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
----
-
-## Project and Work Product Description
+## **Project and Work Product Description**
 
 This project provides a **rock-solid, production-ready** automated installer for AMD's ROCm (Radeon Open Compute) platform on Windows 10 Pro and Windows 11 systems using WSL2. It fills a critical gap left by AMD by providing a streamlined, user-friendly solution for AI enthusiasts, data scientists, and machine learning engineers who want to leverage AMD Radeon RX 7000 Series GPUs for their work. 
 
@@ -82,9 +89,9 @@ The installer addresses the complex, error-prone manual installation process by 
 
 ---
 
-## Description of Solution
+## **Description of Solution**
 
-### Core Workflow
+### **Core Workflow**
 
 The ROCm Windows 11 Installer orchestrates a complete installation workflow:
 
@@ -120,7 +127,7 @@ The ROCm Windows 11 Installer orchestrates a complete installation workflow:
    - Creates test tensor on GPU
    - Generates installation report
 
-### Minimum Viable Product (MVP) Features
+### **Minimum Viable Product (MVP) Features**
 
 **V1.0 Delivered:**
 -  Complete automated installation pipeline
@@ -146,9 +153,9 @@ The ROCm Windows 11 Installer orchestrates a complete installation workflow:
 
 ---
 
-## Solution Design (High-Level)
+## **Solution Design (High-Level)**
 
-### Architecture Diagram
+### **Architecture Diagram**
 
 ```
 ## Windows 10/11 Host
@@ -182,8 +189,9 @@ The ROCm Windows 11 Installer orchestrates a complete installation workflow:
 ## AMD Radeon RX 7000 Series GPU
 - Hardware Acceleration
 - ROCm 6.1.3 Compatible Drivers
+```
 
-### Component Interaction Flow
+### **Component Interaction Flow**
 
 ```mermaid
 graph TD
@@ -200,16 +208,17 @@ graph TD
 
 ---
 
-## Solution Code Description
+## **Solution Code Description**
 
-### Project Structure
+### **Project Structure**
 
 ```
 ROCm_Win11_installer/
+```
 
 ---
 
-## ROCm AI Platform — Local LLMs & Docker management
+## **ROCm AI Platform — Local LLMs & Docker management**
 
 The project now includes an expanded Streamlit UI (`src/gui/streamlit_app.py`) that provides a lightweight "ROCm AI Platform" for managing local AI tooling after ROCm is installed. Key additions:
 
@@ -260,9 +269,8 @@ Notes:
 	environment.yml          # Conda environment
 	requirements.txt# Python dependencies
 	README.md              # This file
-```
 
-### Key Components
+### **Key Components**
 
 #### 1. **Streamlit Web Interface** (`src/gui/streamlit_app.py`)
 - Modern, responsive UI with progress tracking
@@ -289,11 +297,11 @@ Notes:
 
 ---
 
-## Actual Working Product Code
+## **Actual Working Product Code**
 
-### External Dependencies
+### **External Dependencies**
 
-#### Python Packages (requirements.txt)
+#### **Python Packages (requirements.txt)**
 ```
 streamlit>=1.30.0          # Web interface framework
 psutil>=5.9.0            # System and process utilities
@@ -304,7 +312,7 @@ watchdog>=3.0.0 # File system monitoring
 streamlit-option-menu>=0.3.6  # UI components
 ```
 
-#### Conda Environment (environment.yml)
+#### **Conda Environment (environment.yml)**
 ```yaml
 name: ROCm_installer_env
 channels:
@@ -325,7 +333,7 @@ dependencies:
   - flake8
 ```
 
-### Custom Modules
+### **Custom Modules**
 
 All custom code is thoroughly documented and includes:
 - Hardware detection algorithms
@@ -335,7 +343,7 @@ All custom code is thoroughly documented and includes:
 - Comprehensive error handling
 - Progress tracking system
 
-### Code Links
+### **Code Links**
 
 - [Main Repository](https://github.com/OCNGill/ROCm_Installer_Win11)
 - [Streamlit GUI](src/gui/streamlit_app.py)
@@ -344,9 +352,9 @@ All custom code is thoroughly documented and includes:
 
 ---
 
-## Application Instructions
+## **Application Instructions**
 
-### Prerequisites
+### **Prerequisites**
 
 - **Operating System**: Windows 10 Pro/Enterprise/Education (Build 19041+) OR Windows 11
 - **Hardware**: AMD Radeon RX 7000 Series GPU
@@ -366,9 +374,9 @@ All custom code is thoroughly documented and includes:
 
 > **Note**: Windows 10 Home and Windows 11 Home editions are **NOT supported** because they lack Hyper-V functionality required for WSL2.
 
-### Installation Steps
+### **Installation Steps**
 
-#### Method 1: GUI Installation (Recommended)
+#### **Method 1: GUI Installation (Recommended)**
 
 1. **Clone the Repository**
    ```bash
@@ -405,7 +413,7 @@ All custom code is thoroughly documented and includes:
    - Review logs for any issues
 - Run validation tests
 
-#### Method 2: Command-Line Installation
+#### **Method 2: Command-Line Installation**
 
 1. **Run as Administrator**
    ```powershell
@@ -423,7 +431,7 @@ All custom code is thoroughly documented and includes:
    - Wait for completion
    - Review final summary
 
-### Post-Installation
+### **Post-Installation**
 
 1. **Verify Installation**
    ```bash
@@ -447,7 +455,7 @@ All custom code is thoroughly documented and includes:
    - Your system is now ready for AI/ML projects!
    - Compatible with Stable Diffusion, LLMs, and more
 
-### Important Guidelines
+### **Important Guidelines**
 
 - **DO NOT** overwrite PyTorch when installing other packages
 - **ALWAYS** comment out `torch` lines in requirements.txt files
@@ -457,15 +465,15 @@ All custom code is thoroughly documented and includes:
 
 ---
 
-## Future Enhancements
+## **Future Enhancements**
 
-### Version 2.0 Roadmap
+### **Version 2.0 Roadmap**
 - **Automated Rollback**: Undo installation if errors occur
 - **Component Selection**: Choose which parts to install
 - **Profile Manager**: Save/load installation profiles
 - **Update Checker**: Automatically check for ROCm updates
 
-### Version 3.0 Roadmap
+### **Version 3.0 Roadmap**
 - **Pre-configured Environments**: One-click setups for:
   - Stable Diffusion (ComfyUI, Automatic1111)
   - LLM Development (LM Studio, Ollama)
@@ -474,7 +482,7 @@ All custom code is thoroughly documented and includes:
 - **Cloud Integration**: Backup and sync configurations
 - **Community Repository**: Share working configurations
 
-### Version 4.0+ Vision
+### **Version 4.0+ Vision**
 - **Multi-GPU Support**: Manage multiple AMD GPUs
 - **Remote Installation**: Set up systems remotely
 - **CI/CD Integration**: Automate testing and deployment
@@ -482,9 +490,9 @@ All custom code is thoroughly documented and includes:
 
 ---
 
-## Troubleshooting
+## **Troubleshooting**
 
-### Common Issues
+### **Common Issues**
 
 | Issue | Solution |
 |-------|----------|
@@ -494,7 +502,7 @@ All custom code is thoroughly documented and includes:
 | Installation hangs | Check internet connection, run individually |
 | Permission denied | Run PowerShell as Administrator |
 
-### Getting Help
+### **Getting Help**
 
 1. **Check Logs**: Review installation logs in `logs/` directory
 2. **AMD Documentation**: [ROCm for WSL2](https://ROCm.docs.amd.com/projects/radeon/en/latest/docs/install/wsl/install-radeon.html)
@@ -503,7 +511,7 @@ All custom code is thoroughly documented and includes:
 
 ---
 
-## Contributing
+## **Contributing**
 
 Contributions are welcome! Please:
 1. Fork the repository
@@ -513,13 +521,13 @@ Contributions are welcome! Please:
 
 ---
 
-## License
+## **License**
 
 MIT License - see [LICENSE](LICENSE) file for details
 
 ---
 
-## Acknowledgments
+## **Acknowledgments**
 
 - **AMD** for ROCm platform and documentation
 - **Microsoft** for WSL2 technology
@@ -528,14 +536,14 @@ MIT License - see [LICENSE](LICENSE) file for details
 
 ---
 
-## Contact & Support
+## **Contact & Support**
 
 - **GitHub**: [OCNGill/ROCm_Installer_Win11](https://github.com/OCNGill/ROCm_Installer_Win11)
 - **Issues**: [Report bugs or request features](https://github.com/OCNGill/ROCm_Installer_Win11/issues)
 
 ---
 
-## 💖 Support / Donate
+## **💖 Support / Donate**
 
 If you find this project helpful, you can support ongoing work — thank you!
 

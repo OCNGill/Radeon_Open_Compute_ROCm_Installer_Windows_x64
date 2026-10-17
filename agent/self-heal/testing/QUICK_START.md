@@ -4,7 +4,7 @@
 
 ### Setup
 ```powershell
-cd C:\Users\steph\source\repos\OCNGill\ROCm_Installer_Win11
+cd C:\path\to\ROCm_Installer_Win11
 .\testing\vm_setup_hyperv.ps1
 ```
 
@@ -28,13 +28,13 @@ $password = ConvertTo-SecureString "YOUR_PASSWORD" -AsPlainText -Force
 $cred = New-Object PSCredential ("tester", $password)
 
 Copy-VMFile -Name "ROCm_Test_VM" -SourcePath $msiPath `
-  -DestinationPath "C:\Users\tester\Desktop\" -FileSource Host -CreateFullPath -Force
+  -DestinationPath "$env:USERPROFILE\Desktop\" -FileSource Host -CreateFullPath -Force
 ```
 
 ### Test in VM
 ```powershell
 # In VM
-cd C:\Users\tester\Desktop
+cd $env:USERPROFILE\Desktop
 $msi = Get-Item "*.msi"
 msiexec /i "$($msi.FullName)" /L*V "install.log"
 ```
@@ -52,7 +52,7 @@ wsl --list --verbose
 
 ### Build Installer
 ```powershell
-cd C:\Users\steph\source\repos\OCNGill\ROCm_Installer_Win11
+cd C:\path\to\ROCm_Installer_Win11
 .\build_installer.ps1 -Configuration Release
 ```
 

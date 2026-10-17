@@ -93,9 +93,9 @@ vmconnect localhost "ROCm_Test_VM"
   - Quick verification results
 
 ### Inside VM
-- **Installer**: `C:\Users\tester\Desktop\`
-- **Logs**: `C:\Users\tester\Desktop\install_log.txt`
-- **Reports**: `C:\Users\tester\Desktop\*.json`
+- **Installer**: `%USERPROFILE%\Desktop\`
+- **Logs**: `%USERPROFILE%\Desktop\install_log.txt`
+- **Reports**: `%USERPROFILE%\Desktop\*.json`
 
 ### Inside Sandbox
 - **Installer**: `C:\Installer\` (mapped from build output)

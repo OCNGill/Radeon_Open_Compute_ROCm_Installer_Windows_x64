@@ -15,7 +15,7 @@
   <MappedFolders>
     <!-- Map the installer output directory -->
     <MappedFolder>
-      <HostFolder>C:\Users\steph\source\repos\OCNGill\rOCM_Installer_Win11\bin\Release</HostFolder>
+      <HostFolder>C:\path\to\Radeon_Open_Compute_ROCm_Installer_Windows_x64\bin\Release</HostFolder>
       <SandboxFolder>C:\Installer</SandboxFolder>
       <ReadOnly>true</ReadOnly>
     </MappedFolder>
