@@ -1,0 +1,603 @@
+Development Plan for a Robust ROCm Installer (.msi) and LLM GUI for AMD Radeon 7000 & Other AMD GPUs on Windows 11 Pro (October 2025)
+
+Introduction
+
+Over the past two years, AMD’s Radeon Open Compute (ROCm) platform has rapidly evolved, bringing native GPU-accelerated deep learning support to select Windows 11 Pro users, including those with the latest Radeon 7000 series and forthcoming RDNA 4 architectures. However, ROCm’s installation process, especially for Windows and for users outside the data center, remains non-trivial—hampered by intricate dependencies, OS security constraints, and a lack of user-friendly interfaces to manage local large language models (LLMs). Your intention to build a polished, all-in-one .msi installer for ROCm—including a companion GUI for LLM setup—addresses a critical gap for developers, researchers, and AI practitioners leveraging AMD GPU power on Windows.
+
+This comprehensive development plan synthesizes AMD’s latest compatibility matrices, Windows installer best practices, CI/CD pipeline strategies for GitHub-released projects, and contemporary Clean Code and MVP (Minimum Viable Product) methodology. It also rigorously checks compatibility for various AMD GPUs as of October 2025, highlighting known caveats, workarounds, and best-in-class open-source and commercial GUI tools for managing LLMs.
+
+Section 1: ROCm & AMD GPU Compatibility (October 2025)
+
+1.1. AMD GPU Support on Windows 11 Pro
+
+Latest ROCm (7.9.0-preview) provides varying levels of support across AMD GPUs, especially for Windows 11 Pro users. AMD is expanding supported device matrices, but as of October 2025, production-quality support is robust for select Ryzen AI and Radeon series, with data center Instinct cards remaining the primary focus. The compatibility for Radeon 7000 (RDNA 3/3.5) and emerging RDNA 4 cards is improving, and Windows-specific caveats are being actively addressed.
+
+The following table summarizes the state of ROCm/ROCm-HIP compatibility for major AMD GPUs on Windows 11 Pro as of October 2025, including the known requirements for driver versions and operating system levels.
+
+Table: AMD ROCm Compatibility for Major GPUs on Windows 11 Pro (October 2025)
+
+GPU Family
+
+Example SKUs / Names
+
+Architecture
+
+ROCm Support Level
+
+Supported Driver (Windows)
+
+Supported Windows Edition
+
+Notes
+
+Radeon RX 7000 Series
+
+RX 7900 XTX, RX 7900 XT, RX 7800 XT
+
+RDNA 3/3.5
+
+Supported (Native & WSL)
+
+Adrenalin Edition 25.9.2
+
+11 Pro 23H2, 24H2
+
+Direct support for ROCm in Windows & WSL2.
+
+Radeon RX 9070 Series
+
+RX 9070, 9070 XT
+
+RDNA 4
+
+Experimental/Preview
+
+Adrenalin Edition 25.9.2
+
+11 Pro 24H2
+
+ROCm 7.0.2 and above; may need explicit patches.
+
+Radeon RX 6000 Series
+
+RX 6800, 6700, 6600, PRO W6800
+
+RDNA 2
+
+Limited, Linux-preferred
+
+25.9.2
+
+11 Pro 23H2, 24H2
+
+Windows support varied; best in WSL2.
+
+Ryzen AI Max 300 Series
+
+Max+ PRO 395, 390, 385
+
+RDNA 3.5
+
+Supported
+
+Adrenalin Edition 25.9.2
+
+11 24H2
+
+Full ROCm PyTorch support; Windows native & WSL.
+
+Instinct MI300/MI350
+
+MI300X, MI325X, MI355X, MI350X
+
+CDNA3/CDNA4
+
+Not for Windows Desktop
+
+N/A (Linux only)
+
+N/A
+
+Data center only; no desktop Windows support.
+
+RX Vega / RX 5000
+
+RX 5700 XT, RX 5600, Vega 64
+
+GCN
+
+Not supported
+
+N/A
+
+11
+
+End-of-life for ROCm; use legacy drivers.
+
+Key findings:
+
+Full ROCm support on Windows 11 Pro is confirmed for Ryzen AI APUs (RDNA 3.5) and RDNA 3/4 (Radeon RX 7000/9070) cards, provided you use the Adrenalin 25.9.2 (or newer) driver.
+
+Older RDNA 2/GCN cards receive limited or no native ROCm support on Windows, but may function within WSL2 with workarounds.
+
+Experimental support for RDNA 4 (RX 9070 series and newer) requires ROCm 7.0.2+ and custom package sources.
+
+Data center cards (Instinct series) are not intended for desktop Windows use.
+
+Sources:AMD ROCm documentation and compatibility matricesAMD Adrenalin 25.9.2 official release notes and supported product listBlockchain.News ROCm on Windows11 walkthroughIndependent reports and ROCm GitHub discussions
+
+Practical Implications:If you’re targeting Radeon RX 7000 series or Ryzen AI Max 300 (RDNA3.5) APUs, ROCm 7.9.0 (preview) delivers usable acceleration for local LLM workloads via both command-line and PyTorch/TensorFlow API layers on Windows 11 Pro (with or without WSL2). Always check for the latest driver (Adrenalin 25.9.2 or later) and Windows updates (at least 23H2, ideally 24H2 for best security and feature parity).
+
+Section 2: ROCm, Driver, and Dependency Bundling for .msi Installers
+
+2.1. ROCm Stack for Windows 11 Pro
+
+Core ROCm components for local LLM/CUDA-equivalent workflows on Windows include:
+
+The ROCm runtime libraries (ROCr, HIP, libhsakmt)
+
+The HIP SDK (with compatible DLLs)
+
+PyTorch/TensorFlow ROCm builds (Python wheels or conda packages)
+
+Diagnostic utilities: rocminfo, amd-smi
+
+Python 3.11/3.12/3.13 (matching ROCm wheel builds)
+
+Adrenalin 25.9.2 (display driver + HIP runtime)
+
+Optional: Docker or WSL2 support for further isolation
+
+To ensure a robust user experience:
+
+The MSI must detect current GPU (using Windows Management Instrumentation / wmic or dxdiag), abort gracefully if unsupported, and direct users to relevant documentation if their hardware is not yet compatible.
+
+Include logic to check for existing ROCm or HIP SDK installs to avoid DLL conflicts.
+
+Ship or download the correct Python version and required pip wheels if not already present.
+
+Installation Steps (for reference):
+
+Uninstall any previous conflicting AMD drivers or HIP SDKs.
+
+Install Adrenalin 25.9.2 driver (ensure verification hash).
+
+Install ROCm runtime via pip/conda, or extract prebuilt binaries for target architectures (gfx1151, gfx1101, etc).
+
+Optionally, set required environment variables:
+
+HIP_PATH, HIP_DEVICE_LIB_PATH, HIP_PLATFORM, and update PATH
+
+Expose rocminfo, amd-smi, hipinfo for verification.
+
+Source references:ROCm and HIP SDK for Windows documentationROCm 7.9.0 Windows installation guide and troubleshooting documentation
+
+Section 3: Clean Code Practices for Installer Creation
+
+3.1. Principles from "The Art of Clean Coding" & Modern MVP Practice
+
+To ensure maintainability, clarity, and future extensibility, adhere to these Clean Code and MVP principles across installer design, underlying scripts, and GUI tooling:
+
+Separate Concerns: Distinguish between system checks (hardware/platform), driver installation, ROCm stack setup, and GUI LLM handling. Each script, module, or custom action should have a clear, single responsibility.
+
+Keep It Simple (KISS): Avoid complex conditional logic or duplicated code in your installer or post-install scripts.
+
+Don’t Repeat Yourself (DRY): Factor out shared code for checking driver versions, user permissions, or performing environment validation across various install steps.
+
+Command-Query Separation (CQS): Functions should either perform an action or return a query result, but not both.
+
+SOLID Principles: While these apply chiefly to OOP, reflection in installer scripting means, for example, that logic for registry, environment, and GUI operations should be decoupled and interchangeable.
+
+Meaningful Names: Use clear, descriptive variable and function names, even in WiX or Powershell scripts.
+
+Automated Testing: Provide scripts to verify post-installation functionality (including a self-check for ROCm and GPU reporting).
+
+Digital Signatures: Always sign your MSI and its executable components.
+
+User Documentation & Feedback: Display clear error messages and step-wise guidance during installation and GUI operation.
+
+For MVP:
+
+Focus on getting the minimal, working end-to-end ROCm+driver+GUI LLM deployment pathway completed, leaving modular hooks for future extensibility (like Docker or non-GUI CLI integration).
+
+Reference: Jason Berkes' summary of Clean Code principles, best practices from Microsoft and industry standards.
+
+Section 4: .msi Installer Creation—Best Practices
+
+4.1. Tooling and Project Scaffolding in Visual Studio 2022
+
+Installer Creation:
+
+Use Visual Studio 2022’s support for WiX Toolset or the HeatWave extension (for WiX v4 compatibility).
+
+WiX enables robust, XML-driven customization, embedment of custom actions (Powershell/BAT scripts), and versioned upgrades.
+
+Consider WiX’s Burn engine for bundles (e.g., chain driver, Python, and ROCm installs as a single experience).
+
+Project Layout:
+
+InstallerRoot/
+
+Driver/ (AMD Adrenalin driver package or download script)
+
+Python/ (PKG or MSI redist)
+
+ROCm/ (pip wheels, binaries, or downloaders)
+
+GUI/ (LLM GUI binaries/scripts)
+
+CustomActions/ (WiX custom action DLLs or PS scripts)
+
+Product.wxs (main WiX installer XML)
+
+LICENSE, CHANGELOG.md, README, TERMS.md (see open-source checklist)
+
+Installer Best Practices:
+
+Use strong versioning, digital signatures.
+
+Provide per-user and per-machine install options.
+
+Do not replace protected resources or modify system directories unnecessarily.
+
+Graceful rollback on failed installation.
+
+Verbose logging during install for debugging.
+
+Embedded or downloadable model for offline and online installs (using WiX Burn).
+
+References:Microsoft Installer best practicesWiX Toolset documentation & Dev Community articlesGitHub WiX actions for CI/CD integration
+
+Section 5: Automated Build & CI/CD Integration (GitHub)
+
+5.1. Enabling Robust Release Pipelines
+
+Configure a GitHub Actions workflow file (.github/workflows/build-msi.yml) to:
+
+Check out code and install WiX toolset on windows-latest runners.
+
+Restore dependencies (NuGet, Python, etc.).
+
+Build driver, ROCm, and GUI components.
+
+Build the WiX installer (using candle.exe and light.exe).
+
+Sign the installer (using a code-signing certificate).
+
+Package artifacts and create a pre-release for testing.
+
+Automated tests should be run post-install in a sandboxed VM or container.
+
+Tag releases, update CHANGELOG.md, verify install/uninstall on supported hardware.
+
+Section 6: GUI Integration for LLM Model Download/Configuration
+
+6.1. Evaluating LLM GUI Options
+
+To lower the barrier for AMD users, your all-in-one installer should either include or directly link to a GUI for local LLM download, configuration, and inference.
+
+Recommended options (as of October 2025):
+
+Table: Leading GUIs for Local LLM Model Management (Windows, AMD/ROCm Support)
+
+Tool/Platform
+
+Key Features
+
+GPU Support
+
+Offline Capable
+
+Open Source
+
+Notes
+
+LM Studio
+
+Model download, inference, OpenAI-compatible API
+
+AMD (RDNA 3/4), NVIDIA, Intel
+
+Yes
+
+Yes
+
+Native Windows GUI; simple UX
+
+GPT4All
+
+Model explorer, document chat, API server
+
+AMD, NVIDIA, Intel
+
+Yes
+
+Yes
+
+Broad model support, active dev
+
+Ollama + GUI
+
+Model management, API, web UI options
+
+AMD, NVIDIA, Intel
+
+Yes
+
+Yes
+
+Command-line and WebUI; scriptable
+
+H2O LLM Studio
+
+Training, fine-tuning, advanced UI
+
+ROCm (WIP), NVIDIA
+
+Partial
+
+Yes
+
+WIP, promising for AMD
+
+Jan
+
+Local storage, extensions, multi-GPU
+
+AMD, NVIDIA, Intel
+
+Yes
+
+Yes
+
+AI-first alternative to ChatGPT
+
+Implementation strategy:
+
+For MVP, bundle the Windows LM Studio installer directly (most approachable for new users; supports AMD via ROCm; integrated API; easy model download flow).
+
+Expose a desktop shortcut and installer finish page link for LM Studio, with user documentation.
+
+Alternative or advanced option:
+
+Offer a toggle to install/configure H2O LLM Studio or GPT4All for users wanting training/fine-tune workflows.
+
+Justification:LM Studio is repeatedly recommended across LLM developer circles for its plug-and-play Windows experience, easy GPU switching, and Hugging Face model integration. It supports privacy-preserving, offline inference with modern LLMs, making it ideal for your use-case.
+
+6.2. Integrating LLM GUI with the .msi
+
+Package the LM Studio installer or offer an option to download the latest version.
+
+Automatically verify that ROCm and required drivers are present before launching LLM GUI.
+
+Add documentation and a post-install wizard for seamless model download/setup.
+
+Section 7: Addressing Windows Security & Performance Hurdles
+
+7.1. Adjusting Security Settings
+
+For smooth ROCm operation with local GPU compute, the installer must handle these Windows 11 security features:
+
+Disable Microsoft Defender Application Guard (WDAG): This can block ROCm or LLM binaries from launching. Installer should prompt the user or automate this process, e.g., via:
+
+Control Panel > Programs > Turn Windows features on or off > Uncheck "Microsoft Defender Application Guard"
+
+Or via Powershell:Disable-WindowsOptionalFeature -FeatureName "Windows-Defender-ApplicationGuard" -Online.
+
+Disable Smart App Control (SAC):
+
+Settings > Privacy & security > Windows Security > App & browser control > Smart App Control > Off
+
+Prompt for reboot where required.
+
+Always display clear guidance and obtain administrator permissions when modifying these settings. Document potential trade-offs in the user guide and recommend re-enabling these features after installation if desired.
+
+7.2. Testing and System Checks
+
+After installation, run self-tests: check that rocminfo, amd-smi, and PyTorch can see the Bluetooth GPU and complete a small test tensor computation (sample script in CLI).
+
+Include documentation in README and GUI with troubleshooting steps for common ROCm/GPU errors, permission or driver issues.
+
+Section 8: Installer Custom Actions, Uninstallation, and Verification
+
+Custom Actions:Use PowerShell/Batch custom actions in WiX to automate driver/environment variable setup, as well as to launch the LLM GUI after base install.
+
+Uninstall Cleanliness:Registry keys, environment variables, and installed files should all be removed on uninstall, leaving the user’s machine clean.
+
+User-Friendly Feedback:Errors should display actionable, non-cryptic messages. Test all custom actions on fresh Windows setups and supported hardware.
+
+Per-user/Per-machine Options:If possible, allow per-user installs to avoid unnecessary elevation for all users unless admin features are strictly required.
+
+Section 9: Release Readiness and Open Source Compliance
+
+9.1. MVP Readiness and Documentation
+
+Final checklist before public MVP release:
+
+Code is modular, versioned, and meets Clean Code standards.
+
+All documentation (README.md, CHANGELOG.md, CONTRIBUTING.md, etc.) is included, up-to-date, and clear for both end-users and developers.
+
+Open-source licensing and third-party software attributions are complete.
+
+Installation and uninstall have been tested on a clean VM with supported hardware/OS.
+
+All dependencies are either bundled or clearly fetched from trusted mirrors.
+
+Security vulnerabilities and sensitive data checks performed.
+
+Release notes and product website/GitHub page are ready.
+
+Section 10: Detailed Step-by-Step MVP Development Breakdown
+
+10.1. Step-by-Step Plan (inspired by MVP and Clean Code best practices)
+
+1. Requirements Analysis & Discovery
+
+Confirm ROCm/LLM compatibility for AMD Radeon 7000/RDNA 4 series on Windows 11 Pro (23H2/24H2).
+
+Survey leading LLM GUI front-ends and ensure at least one is fully Windows/AMD compatible and scriptable (LM Studio preferred).
+
+2. Project Scaffolding
+
+Initialize base Visual Studio 2022 solution using WiX Toolset/HeatWave extension for MSI projects.
+
+Set up directory structure per best practices (drivers, ROCm, Python, GUI, custom actions).
+
+3. Driver and ROCm Component Preparation
+
+Download/prepare latest Adrenalin Edition 25.9.2 (64-bit) OEM driver package (include hash verification).
+
+Download or mirror platform-appropriate ROCm Python wheels, runtime DLLs for target GFX architectures (gfx1151, gfx1101, gfx1200, etc.), and PyTorch build.
+
+4. MSI Installer Development
+
+Define MSI Product.wxs bundle with custom actions for:
+
+Driver installation check and execution (if needed).
+
+Python/ROCm wheel installation into a dedicated venv.
+
+Environment variable and path setup.
+
+User/group permission and security policy checks (with prompts).
+
+Optionally, download/launch LM Studio GUI installer from official source.
+
+Embed rollback and uninstall logic to restore state if canceled or failed.
+
+5. Custom Actions and Security Automation
+
+PowerShell/BAT custom actions to:
+
+Disable Microsoft Defender Application Guard and Smart App Control (prompting for reboot when needed).
+
+Validate that Secure Boot is not interfering (optional).
+
+Post-install: Launch an automated rocminfo/amd-smi/PyTorch test and display results (in GUI or CLI window).
+
+6. GUI Integration
+
+Bundle or link the LM Studio setup, or provide a one-click download/materials.
+
+Documentation/wizard for model download after LLM GUI setup.
+
+7. Testing
+
+Validate on AMD Radeon RX 7900 XTX, Radeon RX 7800 XT, Ryzen AI PRO 395, and at least one unsupported/non-targeted device (to verify abort handling).
+
+Install/uninstall cycles in both clean and "dirty" (previous driver/rocm installs) Windows environments.
+
+8. Continuous Integration/Continuous Deployment
+
+Automate builds with GitHub Actions/other Windows CI:
+
+Build, sign, and test the .msi across matrix of supported Windows/AMD GPU configurations.
+
+Publish preview builds for beta testers, with feedback form.
+
+9. Documentation and Open Source Conformance
+
+README, quickstart guide, changelog, contribution guide, security and privacy notes
+
+Support for common troubleshooting, including links to AMD ROCm and LLM GUI online documentation and communities.
+
+Add product logo and screenshots of major installer and GUI flows.
+
+10. Final Release and Ongoing Maintenance
+
+Tag v0.1.0, perform soft launch to initial interest group/community.
+
+Monitor issues/feedback for urgent fixes, plan for addition of advanced features and broader GPU support in future sprints.
+
+Regularly update ROCm, model, and driver versions bundled as new releases.
+
+Conclusion & Next Steps
+
+This structured plan—informed by the most recent October 2025 data from AMD, ROCm project, Microsoft, and the open-source LLM community—lays out a pragmatic pathway for delivering a user-friendly, "it just works" ROCm & LLM installer for AMD GPU owners. By targeting a truly minimum viable product (with automated GPU/driver verification, seamless .msi install/uninstall, and out-of-the-box LLM GUI via LM Studio or similar), you address a real and urgent need.
+
+Technical diligence (explicit compatibility checks, reproducible build and testing pipeline, Clean Code modularity) will yield an installer fit for rapid iteration and wide community adoption. With AMD’s ecosystem and ROCm support accelerating, your project is poised to empower thousands of Windows users eager to unlock the full potential of local AI on their Radeon hardware.
+
+Recommended immediate next actions:
+
+Set up GitHub repo and initialize Visual Studio/WiX scaffolding.
+
+Script automated GPU detection and driver/ROCm stack testing.
+
+Package and test Adrenalin + ROCm + LM Studio flows on target hardware.
+
+Write clear user and contributor documentation.
+
+Survey your user/dev audience for feedback to drive future priorities.
+
+Keep this guide as your north star—regularly review it as you progress, updating as ROCm and Windows continue to evolve.
+
+References (34)
+
+Running AMD ROCm™ Software on Windows 11: A Comprehensive Guide. https://blockchain.news/news/running-amd-rocm-software-on-windows-11
+
+PyTorch ROCm on Windows: A Comprehensive Guide - codegenes.net. https://www.codegenes.net/blog/pytorch-rocm-windows/
+
+AMD Software: Adrenalin Edition 25.9.2 Release Notes. https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-9-2.html
+
+How To Run AMD ROCm™ Software in Windows 11. https://www.amd.com/en/developer/resources/technical-articles/how-to-run-amd-rocm-software-in-windows-11.html
+
+How to Fix AMD ROCm 7.0 Installation Failures for RDNA 4 GPUs in ML .... https://markaicode.com/amd-rocm-7-installation-rdna4-compatibility-fix/
+
+ROCm/docs/compatibility/compatibility-matrix.rst at develop - GitHub. https://github.com/ROCm/ROCm/blob/develop/docs/compatibility/compatibility-matrix.rst
+
+AMD Radeon Adrenalin 25.9.2 Graphics Driver | Geeks3D. https://www.geeks3d.com/20250909/amd-radeon-adrenalin-25-9-x-graphics-driver/
+
+AMD Radeon Adrenalin Graphics Driver 25.9.2 - Drivers Softpedia. https://drivers.softpedia.com/get/GRAPHICS-BOARD/AMD/AMD-Radeon-Adrenalin-Graphics-Driver-25-9-2.shtml
+
+GitHub - ROCm/rocm-install-on-windows. https://github.com/ROCm/rocm-install-on-windows
+
+Script for testing PyTorch support with AMD GPUs using ROCM. https://gist.github.com/damico/484f7b0a148a0c5f707054cf9c0a0533
+
+MVP Development Process: 9 Steps to Launch the Right Product. https://devsquad.com/blog/mvp-development-process
+
+MVP in Software Development: A Step-by-Step Guide (2025). https://www.codebridge.tech/articles/mvp-in-software-development-a-step-by-step-guide-2024
+
+How to Build an MVP: Steps, Examples, and Development Costs | Orangesoft. https://orangesoft.co/blog/how-to-build-mvp
+
+Windows Installer Best Practices - Win32 apps | Microsoft Learn. https://learn.microsoft.com/en-us/windows/win32/msi/windows-installer-best-practices
+
+Mastering the Art of Packaging MSI: Your Ultimate Guide to Success. https://vtechinsider.com/how-to-package-msi/
+
+Building Installation Package Bundles | Docs. https://docs.firegiant.com/wix3/bundle/
+
+WiX Toolset · GitHub. https://github.com/wixtoolset/
+
+WiX v3 - Visual Studio 2022 Extension. https://marketplace.visualstudio.com/items?itemName=WixToolset.WixToolsetVisualStudio2022Extension
+
+How to create an Installer for a Winforms application using Wix for .... https://dev.to/bigboybamo/how-to-create-an-installer-for-a-winforms-application-using-wix-for-visual-studio-2022-1c47
+
+Why VS2022 use WiX v3 as Visual Studio 2022 Extension. https://stackoverflow.com/questions/78404267/why-vs2022-use-wix-v3-as-visual-studio-2022-extension
+
+open-source-project-template/opensource-checklist.md at main - GitHub. https://github.com/cfpb/open-source-project-template/blob/main/opensource-checklist.md
+
+How do I integrate Wixtool set with Github actions?. https://stackoverflow.com/questions/76338296/how-do-i-integrate-wixtool-set-with-github-actions
+
+GitHub - utilitywarehouse/ghaction-wix: Github Action for Wix toolset. https://github.com/utilitywarehouse/ghaction-wix
+
+Release readiness checklist | checklist.gg. https://checklist.gg/templates/release-readiness-checklist
+
+Complete Software Release Checklist: Planning to Post-Release. https://testsigma.com/blog/software-release-checklist/
+
+LM Studio - Local AI on your computer. https://lmstudio.ai/
+
+7 Best LLM Tools To Run Models Locally (October 2025) - Unite.AI. https://www.unite.ai/best-llm-tools-to-run-models-locally/
+
+How to Run LLMs Model Locally - GeeksforGeeks. https://www.geeksforgeeks.org/blogs/how-to-run-llms-model-locally/
+
+4 Best Ways to Turn Off Microsoft Defender Application Guard. https://www.prajwaldesai.com/turn-off-microsoft-defender-application-guard/
+
+Configure Microsoft Defender Application Guard policy settings. https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/microsoft-defender-application-guard/configure-md-app-guard
+
+PyTorch via PIP installation — Use ROCm on Radeon and Ryzen. https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/install/installrad/windows/install-pytorch.html
+
+MSI Builder Step-by-Step: Custom Actions - SAPIEN Blog. https://www.sapien.com/blog/2023/08/10/msi-builder-step-by-step-custom-actions/
+
+Custom Actions - Win32 apps | Microsoft Learn. https://learn.microsoft.com/en-us/windows/win32/msi/custom-actions
+
+Custom Actions Page - Advanced Installer. https://www.advancedinstaller.com/user-guide/custom-actions-page.html
